@@ -1,7 +1,11 @@
 {
-  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "$schema": "https://unpkg.com/oxfmt@0.80.0/configuration_schema.json",
+  "ignorePatterns": [".agents/**", ".claude/skills/**", ".github/skills/**"],
   "semi": false,
-  "experimentalSortImports": {},
-  "experimentalTailwindcss": {},
-  "ignorePatterns": [".agents/**"],
+  "sortImports": true,
+  "sortPackageJson": { "sortScripts": true },
+  "sortTailwindcss": {
+    "functions": ["cn", "cva"],
+    "stylesheet": "web/next/src/app/globals.css",
+  },
 }
