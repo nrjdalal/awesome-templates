@@ -30,7 +30,7 @@
     "semi": false
   },
   "dependencies": {
-    "next": "16.5.0-canary.75",
+    "next": "16.6.0-canary.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -43,9 +43,9 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0-canary.75",
+    "eslint-config-next": "16.6.0-canary.1",
     "lint-staged": "^17.6.3",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "simple-git-hooks": "^2.14.0",
     "sort-package-json": "^4.1.0",
