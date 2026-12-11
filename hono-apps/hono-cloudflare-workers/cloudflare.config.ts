@@ -4,7 +4,7 @@ import * as entrypoint from './src/index.ts' with { type: 'cf-worker' }
 export default defineConfig({
   worker: {
     name: 'awesometemplate',
-    compatibilityDate: '2026-12-07',
+    compatibilityDate: '2026-12-08',
     entrypoint,
     env: {
       // Declare bindings here with `import { bindings, defineConfig } from 'cf/config'`.
