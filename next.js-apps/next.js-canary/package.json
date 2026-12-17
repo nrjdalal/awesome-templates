@@ -30,7 +30,7 @@
     "semi": false
   },
   "dependencies": {
-    "next": "16.6.0-canary.21",
+    "next": "16.6.0-canary.24",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -39,18 +39,18 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
-    "eslint-config-next": "16.6.0-canary.21",
+    "eslint-config-next": "16.6.0-canary.24",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "simple-git-hooks": "^2.14.0",
     "sort-package-json": "^4.1.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^6"
   },
   "packageManager": "bun@1.4.5",
   "ignoreScripts": [
