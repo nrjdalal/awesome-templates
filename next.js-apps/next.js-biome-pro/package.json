@@ -34,7 +34,7 @@
     "package.json": "sort-package-json"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@remixicon/react": "^4.9.0",
     "@shadcn/react": "^0.3.1",
     "@tanstack/react-form": "^1.33.6",
@@ -57,7 +57,7 @@
     "react-dom": "19.3.1",
     "react-resizable-panels": "^4.27.5",
     "recharts": "3.8.0",
-    "resend": "^6.48.0",
+    "resend": "^6.49.0",
     "shadcn": "^4.24.1",
     "shiki": "^4.6.1",
     "sonner": "^2.0.8",
@@ -78,7 +78,7 @@
     "drizzle-kit": "^0.31.11",
     "lint-staged": "^17.7.0",
     "simple-git-hooks": "^2.14.0",
-    "sort-package-json": "^4.1.0",
+    "sort-package-json": "^4.2.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
