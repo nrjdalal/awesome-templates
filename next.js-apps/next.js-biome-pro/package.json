@@ -55,7 +55,7 @@
     "react": "19.3.1",
     "react-day-picker": "^10.0.3",
     "react-dom": "19.3.1",
-    "react-resizable-panels": "^4.27.6",
+    "react-resizable-panels": "^4.27.7",
     "recharts": "3.8.0",
     "resend": "^6.50.0",
     "shadcn": "^4.24.1",
@@ -78,7 +78,7 @@
     "drizzle-kit": "^0.31.11",
     "lint-staged": "^17.7.1",
     "simple-git-hooks": "^2.14.0",
-    "sort-package-json": "^4.2.0",
+    "sort-package-json": "^4.2.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
