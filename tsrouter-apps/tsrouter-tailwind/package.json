@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@tanstack/devtools-vite": "0.8.8",
+    "@tanstack/intent": "0.5.7",
     "@tanstack/router-cli": "^1.132.0",
     "@tanstack/router-plugin": "1.170.1",
     "@types/node": "^22.10.2",
@@ -36,6 +37,27 @@
     "onlyBuiltDependencies": [
       "esbuild",
       "lightningcss"
+    ]
+  },
+  "intent": {
+    "skills": [
+      "@tailwindcss/vite",
+      "@tanstack/devtools-vite",
+      "@tanstack/react-devtools",
+      "@tanstack/react-router",
+      "@tanstack/react-router-devtools",
+      "@tanstack/router-cli",
+      "@tanstack/router-core",
+      "@tanstack/router-plugin",
+      "@types/node",
+      "@types/react",
+      "@types/react-dom",
+      "@vitejs/plugin-react",
+      "react",
+      "react-dom",
+      "tailwindcss",
+      "typescript",
+      "vite"
     ]
   }
 }
