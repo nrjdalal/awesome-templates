@@ -16,6 +16,7 @@
     "@tanstack/react-devtools": "0.10.17",
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-router-devtools": "1.167.5",
+    "@tanstack/router-core": "1.172.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tailwindcss": "^4.1.18"
