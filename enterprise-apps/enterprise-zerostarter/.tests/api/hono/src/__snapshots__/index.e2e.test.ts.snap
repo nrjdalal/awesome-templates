@@ -1,0 +1,38 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`api/hono/src/index.ts the root names the build and the stage 1`] = `
+{
+  "data": {
+    "environment": "local",
+    "version": "<version:string>",
+  },
+}
+`;
+
+exports[`api/hono/src/index.ts health names the build and answers ok 1`] = `
+{
+  "data": {
+    "environment": "local",
+    "message": "ok",
+    "version": "<version:string>",
+  },
+}
+`;
+
+exports[`api/hono/src/index.ts health over the WebSocket opens with a snapshot frame 1`] = `
+{
+  "environment": "local",
+  "message": "ok",
+  "timestamp": "<timestamp>",
+  "version": "<version:string>",
+}
+`;
+
+exports[`api/hono/src/index.ts an unknown route answers the error envelope 1`] = `
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Not Found",
+  },
+}
+`;

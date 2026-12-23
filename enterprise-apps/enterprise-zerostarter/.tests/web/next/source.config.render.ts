@@ -1,0 +1,56 @@
+import { createRequire } from "node:module"
+
+import config from "../../../web/next/source.config"
+import { fromRoot } from "../../root"
+
+const web = createRequire(fromRoot("web/next/package.json"))
+const { rehypeCode } = await import(web.resolve("fumadocs-core/mdx-plugins"))
+
+type Node = {
+  children?: Node[]
+  properties?: { className?: string[]; style?: string }
+  tagName?: string
+  type: string
+  value?: string
+}
+
+const pre = (lang: string, value: string): Node => ({
+  children: [
+    {
+      children: [{ type: "text", value }],
+      properties: { className: [`language-${lang}`] },
+      tagName: "code",
+      type: "element",
+    },
+  ],
+  properties: {},
+  tagName: "pre",
+  type: "element",
+})
+
+const spans = (node: Node): string[] =>
+  node.tagName === "span" && node.properties?.style
+    ? [`${node.properties.style} ${node.children?.map((child) => child.value ?? "").join("")}`]
+    : (node.children ?? []).flatMap(spans)
+
+const { mdxOptions } = config
+const preset = typeof mdxOptions === "function" ? await mdxOptions() : mdxOptions
+const options = preset && "rehypeCodeOptions" in preset ? preset.rehypeCodeOptions : undefined
+
+const render = async (lang: string, value: string) => {
+  const tree: Node = { children: [pre(lang, value)], type: "root" }
+  await rehypeCode(options)(tree)
+  return spans(tree)
+}
+
+const nested = await render(
+  "markdown",
+  '```bash\nbun run build\n```\n\n```json\n{ "name": "web" }\n```',
+)
+
+const tokens = await render(
+  "tsx",
+  '// a comment\nexport const Card = ({ title }: { title: string }) => <div className="card">{title}</div>',
+)
+
+console.log(JSON.stringify({ nested, tokens }))

@@ -1,0 +1,19 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`api/hono/src/routers/agents.ts an untrusted origin is refused 1`] = `
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "untrusted Origin",
+  },
+}
+`;
+
+exports[`api/hono/src/routers/agents.ts a banned agent is refused with no session 1`] = `
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "You have been banned from this application. Please contact support if you believe this is an error.",
+  },
+}
+`;
