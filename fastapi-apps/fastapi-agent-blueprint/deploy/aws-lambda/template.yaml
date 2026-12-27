@@ -1,0 +1,156 @@
+# Reference AWS SAM template: the API server behind an API Gateway HTTP API.
+# Guide, limits and deployment order: docs/operations/aws-lambda.md.
+#
+# It creates the function, its execution role, the HTTP API and one log group. The
+# image, the VPC, the PostgreSQL database and the secret must already exist.
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: FastAPI Agent Blueprint API server on AWS Lambda
+
+Parameters:
+  ImageUri:
+    Type: String
+    Description: ECR image built from deploy/aws-lambda/Dockerfile. Use a new tag or a digest for every release.
+    AllowedPattern: ^\d{12}\.dkr\.ecr\.[a-z0-9-]+\.amazonaws\.com(\.cn)?/.+[:@].+$
+  Architecture:
+    Type: String
+    Description: Must match the platform the image was built for.
+    Default: x86_64
+    AllowedValues: [x86_64, arm64]
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Private subnets that reach the database. They need a NAT gateway to reach the internet.
+  SecurityGroupIds:
+    Type: List<AWS::EC2::SecurityGroup::Id>
+    Description: Security groups for the function. The database must accept connections from them.
+  AppSecretArn:
+    Type: String
+    Description: >-
+      Secrets Manager secret in JSON with the keys DATABASE_USER, DATABASE_PASSWORD, JWT_SECRET_KEY,
+      ADMIN_JWT_SECRET_KEY and ADMIN_STORAGE_SECRET.
+    AllowedPattern: "^arn:aws[a-z-]*:secretsmanager:.+:secret:.+$"
+  DatabaseHost:
+    Type: String
+    AllowedPattern: ^[A-Za-z0-9.-]+$
+  DatabasePort:
+    Type: Number
+    Default: 5432
+  DatabaseName:
+    Type: String
+    AllowedPattern: ^[A-Za-z0-9_-]+$
+  # The application reads both lists as JSON, which the SAM CLI cannot pass as a
+  # parameter: it cuts the value at the first quote. The patterns check the whole list,
+  # because nothing trims or checks its items afterwards.
+  AllowOrigins:
+    Type: String
+    Description: >-
+      Browser origins that may call the API, separated by commas, for example
+      https://app.example.com,https://admin.example.com. Empty allows none.
+    Default: ""
+    AllowedPattern: ^(https?://[A-Za-z0-9.-]+(:[0-9]+)?(,https?://[A-Za-z0-9.-]+(:[0-9]+)?)*)?$
+    ConstraintDescription: >-
+      must be empty or origins such as https://app.example.com, separated by single commas, without
+      spaces, quotes, wildcards or paths
+  AllowedHosts:
+    Type: String
+    Description: >-
+      Accepted Host headers, separated by commas. Empty accepts any API Gateway address in this region. After
+      the first deployment, set it to your own address or custom domain.
+    Default: ""
+    AllowedPattern: ^([A-Za-z0-9.-]+(,[A-Za-z0-9.-]+)*)?$
+    ConstraintDescription: >-
+      must be empty or host names such as api.example.com, separated by single commas, without spaces,
+      quotes, wildcards or ports
+
+Conditions:
+  NoOrigins: !Equals [!Ref AllowOrigins, ""]
+  AnyRegionalHost: !Equals [!Ref AllowedHosts, ""]
+
+Resources:
+  # Named by the stack and not by the function, so it exists before the first
+  # request. Lambda would otherwise create a group that keeps its logs for ever.
+  ServerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}
+      RetentionInDays: 14
+
+  # Without a StageName, SAM uses the $default stage. A named stage puts its name
+  # in front of every path, and the application answers those with 404.
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 20
+        ThrottlingBurstLimit: 40
+
+  # No Policies: SAM attaches the managed policies for writing logs and for joining
+  # the VPC, and the application needs no other AWS permission here.
+  ServerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      ImageUri: !Ref ImageUri
+      Architectures: [!Ref Architecture]
+      MemorySize: 1024
+      # One second below the longest an HTTP API waits, so a slow request ends as a
+      # Lambda timeout in the log.
+      Timeout: 29
+      # Caps the cost and the database connections: one instance serves one request
+      # at a time.
+      ReservedConcurrentExecutions: 10
+      LoggingConfig:
+        LogGroup: !Ref ServerLogGroup
+      VpcConfig:
+        SubnetIds: !Ref SubnetIds
+        SecurityGroupIds: !Ref SecurityGroupIds
+      Environment:
+        Variables:
+          ENV: prod
+          ALLOWED_HOSTS: !If
+            - AnyRegionalHost
+            - !Sub '["*.execute-api.${AWS::Region}.${AWS::URLSuffix}"]'
+            - !Sub ['["${Hosts}"]', {Hosts: !Join ['","', !Split [",", !Ref AllowedHosts]]}]
+          ALLOW_ORIGINS: !If
+            - NoOrigins
+            - "[]"
+            - !Sub ['["${Origins}"]', {Origins: !Join ['","', !Split [",", !Ref AllowOrigins]]}]
+          # The settings require a broker. Background tasks do not work with this one
+          # on Lambda; see the guide before you use a route that queues a task.
+          BROKER_TYPE: inmemory
+          # Lambda accepts 6 MB per request, and a binary body grows by a third in the
+          # event. 4 MiB lets the application answer 413 before Lambda rejects it.
+          MAX_REQUEST_BODY_BYTES: "4194304"
+          DATABASE_ENGINE: postgresql
+          DATABASE_HOST: !Ref DatabaseHost
+          DATABASE_PORT: !Ref DatabasePort
+          DATABASE_NAME: !Ref DatabaseName
+          # Read by the PostgreSQL drivers, not by the application's settings. It fails
+          # without TLS; the guide explains how to check the certificate as well.
+          PGSSLMODE: require
+          DATABASE_POOL_SIZE: "2"
+          DATABASE_MAX_OVERFLOW: "3"
+          # A frozen instance does not notice that its connection was dropped. Replace
+          # connections older than five minutes instead of trusting them.
+          DATABASE_POOL_RECYCLE: "300"
+          # CloudFormation reads these at deployment. The values are not in this file,
+          # but whoever may read the function's configuration sees them.
+          DATABASE_USER: !Sub "{{resolve:secretsmanager:${AppSecretArn}:SecretString:DATABASE_USER}}"
+          DATABASE_PASSWORD: !Sub "{{resolve:secretsmanager:${AppSecretArn}:SecretString:DATABASE_PASSWORD}}"
+          JWT_SECRET_KEY: !Sub "{{resolve:secretsmanager:${AppSecretArn}:SecretString:JWT_SECRET_KEY}}"
+          ADMIN_JWT_SECRET_KEY: !Sub "{{resolve:secretsmanager:${AppSecretArn}:SecretString:ADMIN_JWT_SECRET_KEY}}"
+          ADMIN_STORAGE_SECRET: !Sub "{{resolve:secretsmanager:${AppSecretArn}:SecretString:ADMIN_STORAGE_SECRET}}"
+      Events:
+        # No Path and no Method: every request goes to the application.
+        AnyRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+
+Outputs:
+  ApiUrl:
+    Description: Base address of the API
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}
+  LogGroupName:
+    Description: Log group of the function
+    Value: !Ref ServerLogGroup

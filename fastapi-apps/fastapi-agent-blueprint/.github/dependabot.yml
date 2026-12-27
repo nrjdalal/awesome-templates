@@ -1,0 +1,17 @@
+# Only the pinned base images. Python packages are updated by hand through uv.lock.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories:
+      - /_docker
+      - /deploy/aws-lambda
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+    ignore:
+      # A new Python minor version is a decision, not an update.
+      - dependency-name: python
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
