@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or setup help
+    url: https://github.com/Mr-DooSun/fastapi-agent-blueprint/discussions/categories/q-a
+    about: Ask usage and first-contribution questions in Discussions.
+  - name: Security vulnerability
+    url: https://github.com/Mr-DooSun/fastapi-agent-blueprint/security/policy
+    about: Please do not open a public issue. Follow the security policy.
