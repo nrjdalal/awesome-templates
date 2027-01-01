@@ -92,7 +92,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@fontsource-variable/dm-sans": "^6.0.2",
-    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@fontsource-variable/jetbrains-mono": "^6.0.3",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@tanstack/react-query-devtools": "^5.109.0",
